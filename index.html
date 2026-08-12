@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>課程規劃</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Noto+Sans+TC:wght@200;300;400;500&family=Noto+Serif+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#EDE8DF;
+  --dim:rgba(237,232,223,.46);
+  --faint:rgba(237,232,223,.22);
+  --line:rgba(237,232,223,.09);
+  --line2:rgba(237,232,223,.055);
+  --brass:#C6A15B;
+  --panel:rgba(255,255,255,.028);
+  --rail:54px;
+  --row:50px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:#0E1013}
+body{
+  min-height:100vh;color:var(--ivory);padding:0 0 140px;
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-weight:300;
+  background:
+    radial-gradient(130% 70% at 50% -12%, #232833 0%, #14171C 48%, #0E1013 100%) fixed;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+}
+.wrap{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:0 20px}
+button,input{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer}
+.serif{font-family:"Noto Serif TC","Songti TC",serif}
+.num{font-family:"Cormorant Garamond",serif;font-weight:400}
+.rule{height:1px;background:var(--line)}
+
+/* ── 標頭 ── */
+header{padding:54px 0 26px;display:flex;align-items:flex-end;gap:24px}
+h1{font-size:clamp(30px,7vw,46px);font-weight:400;letter-spacing:.1em;line-height:1.1;font-family:"Noto Serif TC",serif}
+.sub{margin-top:14px;font-size:11px;letter-spacing:.34em;color:var(--faint)}
+.meter{margin-left:auto;text-align:right;flex:none}
+.meter b{display:block;font-family:"Cormorant Garamond",serif;font-weight:300;font-size:56px;line-height:.85;
+  background:linear-gradient(160deg,#F0DDB2,#C6A15B 55%,#8E6C33);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.meter em{display:block;font-style:normal;font-size:9px;letter-spacing:.36em;color:var(--faint);margin-top:12px}
+.status{font-size:10px;letter-spacing:.28em;color:var(--faint);padding:14px 0 0}
+
+/* ── 學期 ── */
+nav{display:flex;gap:30px;overflow-x:auto;scrollbar-width:none;padding:20px 0 0}
+nav::-webkit-scrollbar{display:none}
+.sem{position:relative;white-space:nowrap;padding:0 0 18px;text-align:left;flex:none;opacity:.42;transition:opacity .3s}
+.sem .idx{display:block;font-family:"Cormorant Garamond",serif;font-size:12px;letter-spacing:.18em;color:var(--brass);margin-bottom:5px}
+.sem .lab{display:block;font-family:"Noto Serif TC",serif;font-size:15px;letter-spacing:.14em}
+.sem .cnt{font-family:"Cormorant Garamond",serif;font-size:11px;color:var(--dim);margin-left:6px}
+.sem:hover{opacity:.75}
+.sem.on{opacity:1}
+.sem.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,var(--brass),rgba(198,161,91,.15))}
+
+/* ── 選項 ── */
+.opts{display:flex;align-items:center;gap:22px;padding:16px 2px 14px;font-size:10px;letter-spacing:.22em;color:var(--faint)}
+.opts button:hover{color:var(--dim)}
+.opts button.on{color:var(--brass)}
+.opts .right{margin-left:auto}
+
+/* ── 課表 ── */
+.plate{position:relative;background:var(--panel);border:1px solid var(--line);padding:20px 18px 24px;
+  box-shadow:0 40px 80px -50px #000, inset 0 1px 0 rgba(255,255,255,.045)}
+.grid{display:grid;grid-template-columns:var(--rail) repeat(5,minmax(0,1fr))}
+.dayhead{text-align:center;font-size:10px;letter-spacing:.34em;color:var(--dim);padding-bottom:14px;font-family:"Noto Serif TC",serif}
+.railcell{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding-right:13px;
+  border-right:1px solid var(--line2)}
+.railcell .p{font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1;color:var(--dim)}
+.railcell .t{font-family:"Cormorant Garamond",serif;font-size:10px;line-height:1.6;color:var(--faint)}
+.cell{border-bottom:1px solid var(--line2);position:relative;transition:background .25s}
+.cell::after{content:"＋";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--brass);opacity:0;transition:opacity .2s}
+.cell:hover::after{opacity:.5}
+.cell.sel{background:rgba(198,161,91,.13);box-shadow:inset 0 0 0 1px rgba(198,161,91,.55)}
+.cell.sel::after{content:"";}
+.block{margin:2px;padding:8px 9px;text-align:left;display:flex;flex-direction:column;gap:3px;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .25s,filter .25s}
+.block:hover{transform:translateY(-1px);filter:brightness(1.18)}
+.block .nm{font-size:12px;font-weight:400;letter-spacing:.06em;line-height:1.3;font-family:"Noto Serif TC",serif}
+.block .mt{font-size:9px;letter-spacing:.08em;opacity:.62}
+.block.active{outline:1px dashed var(--brass);outline-offset:-3px}
+#nowline{position:absolute;height:1px;background:linear-gradient(90deg,rgba(198,161,91,0),rgba(198,161,91,.55));
+  pointer-events:none;z-index:3}
+#nowline::before{content:"";position:absolute;right:-3px;top:-2.5px;width:6px;height:6px;border-radius:50%;background:var(--brass)}
+
+/* ── 清單 ── */
+.listhead{display:flex;align-items:baseline;gap:16px;margin:40px 2px 14px}
+.listhead h2{font-size:10px;letter-spacing:.36em;font-weight:400;color:var(--faint)}
+.listhead .clear{margin-left:auto;font-size:10px;letter-spacing:.2em;color:var(--faint)}
+.listhead .clear:hover{color:var(--dim)}
+.item{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:17px 18px;
+  border-bottom:1px solid var(--line2);transition:background .25s,padding-left .25s}
+.item:hover{background:rgba(255,255,255,.022);padding-left:24px}
+.swatch{width:2px;align-self:stretch;flex:none}
+.item .nm{font-family:"Noto Serif TC",serif;font-size:14px;letter-spacing:.08em}
+.item .mt{display:block;font-size:10px;color:var(--faint);letter-spacing:.14em;margin-top:6px}
+.item .cr{margin-left:auto;font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--dim)}
+.empty{padding:56px 20px;text-align:center;color:var(--faint);font-size:11px;letter-spacing:.24em;border:1px solid var(--line2)}
+.backup{display:flex;justify-content:center;gap:30px;margin-top:38px;font-size:10px;letter-spacing:.24em;color:var(--faint)}
+.backup label{cursor:pointer}
+.backup *:hover{color:var(--brass)}
+
+/* ── 動作列 ── */
+.bar{position:fixed;left:0;right:0;bottom:0;padding:0 20px 24px;z-index:20;
+  transform:translateY(160%);transition:transform .38s cubic-bezier(.2,.85,.25,1)}
+.bar.show{transform:none}
+.bar-in{max-width:1020px;margin:0 auto;display:flex;align-items:center;gap:20px;padding:16px 16px 16px 24px;
+  background:rgba(20,23,28,.86);backdrop-filter:blur(14px);border:1px solid var(--line);
+  box-shadow:0 30px 60px -30px #000}
+.bar-in .lbl{flex:1;min-width:0;font-size:11px;letter-spacing:.2em;color:var(--dim);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghost{font-size:10px;letter-spacing:.24em;color:var(--faint)}
+.brass{padding:12px 24px;font-size:10px;letter-spacing:.28em;color:#12140F;
+  background:linear-gradient(150deg,#E6CD97,#C6A15B 60%,#A07C3C)}
+
+/* ── 對話框 ── */
+.veil{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:rgba(8,9,11,.66);backdrop-filter:blur(6px)}
+.sheet2{width:100%;max-width:430px;max-height:88vh;overflow:auto;padding:34px 30px 28px;
+  background:linear-gradient(180deg,#1B1F26,#141317);border:1px solid var(--line);
+  box-shadow:0 50px 90px -40px #000}
+.sheet2 h3{font-family:"Cormorant Garamond",serif;font-size:15px;letter-spacing:.42em;color:var(--brass);margin-bottom:26px}
+.f{margin-bottom:20px}
+.f label{display:block;font-size:9px;letter-spacing:.3em;color:var(--faint);margin-bottom:9px}
+.f input{width:100%;border-bottom:1px solid var(--line);padding:4px 0 10px;font-size:15px;letter-spacing:.06em;outline:none;transition:border-color .25s}
+.f input:focus{border-color:var(--brass)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.dots{display:flex;flex-wrap:wrap;gap:10px}
+.dot{width:22px;height:22px;border-radius:50%;transition:transform .2s,box-shadow .2s}
+.dot.on{transform:scale(1.15)}
+.slotline{font-size:13px;letter-spacing:.1em;color:var(--dim);padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.acts{display:flex;gap:14px;align-items:center;margin-top:30px}
+.acts .txt{font-size:10px;letter-spacing:.2em;color:var(--faint)}
+.acts .txt:hover{color:var(--dim)}
+.acts .save{flex:1;padding:15px;font-size:10px;letter-spacing:.32em;color:#12140F;
+  background:linear-gradient(150deg,#E6CD97,#C6A15B 60%,#A07C3C)}
+.toast{position:fixed;top:26px;left:50%;transform:translateX(-50%);z-index:40;padding:12px 22px;
+  background:rgba(20,23,28,.94);border:1px solid var(--line);font-size:10px;letter-spacing:.2em;
+  opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+
+@media (max-width:640px){
+  :root{--rail:42px;--row:46px}
+  .wrap{padding:0 14px}
+  header{padding:36px 0 20px}
+  .plate{padding:16px 10px 18px}
+  .block{padding:6px 6px;margin:1.5px}
+  .block .nm{font-size:10px;letter-spacing:.02em}
+  .block .mt{font-size:8px}
+  .meter b{font-size:42px}
+  nav{gap:22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:focus-visible{outline:1px solid var(--brass);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>課程規劃</h1>
+      <div class="sub">大三上 — 大五下</div>
+    </div>
+    <div class="meter"><b id="credits">0</b><em>本學期學分</em></div>
+  </header>
+  <div class="rule"></div>
+  <div class="status" id="status">讀取中</div>
+
+  <nav id="tabs"></nav>
+  <div class="rule"></div>
+
+  <div class="opts">
+    <button id="tEarly">0 節</button>
+    <button id="tNight">夜間 A–D</button>
+    <span class="right" id="allsum"></span>
+  </div>
+
+  <div class="plate">
+    <div class="grid" id="grid"></div>
+    <div id="nowline" style="display:none"></div>
+  </div>
+
+  <div class="listhead">
+    <h2 id="listTitle">課程</h2>
+    <button class="clear" id="clearSem">清空此學期</button>
+  </div>
+  <div id="list"></div>
+
+  <div class="backup">
+    <button id="exp">匯出備份</button>
+    <label>匯入備份<input type="file" id="imp" accept="application/json" hidden></label>
+  </div>
+</div>
+
+<div class="bar" id="bar"><div class="bar-in" id="barIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PERIODS=[["0","07:10","08:00"],["1","08:10","09:00"],["2","09:10","10:00"],
+["3","10:20","11:10"],["4","11:20","12:10"],["5","12:20","13:10"],["6","13:20","14:10"],
+["7","14:20","15:10"],["8","15:30","16:20"],["9","16:30","17:20"],["10","17:30","18:20"],
+["A","18:25","19:15"],["B","19:20","20:10"],["C","20:15","21:05"],["D","21:10","22:00"]]
+.map(([id,s,e])=>({id,s,e}));
+const PIDX=Object.fromEntries(PERIODS.map((p,i)=>[p.id,i]));
+const DAYS=["一","二","三","四","五"];
+const SEMS=[["y3f","大三上","III·1"],["y3s","大三下","III·2"],["s34","三升四暑假","III—IV"],
+["y4f","大四上","IV·1"],["y4s","大四下","IV·2"],["s45","四升五暑假","IV—V"],
+["y5f","大五上","V·1"],["y5s","大五下","V·2"]].map(([id,label,idx])=>({id,label,idx}));
+const COLORS=[
+ {k:"ruby",rgb:"228,64,92",lit:"#F79BAC",deep:"#7E1229"},
+ {k:"amber",rgb:"232,158,52",lit:"#F8CE86",deep:"#7E4A08"},
+ {k:"emerald",rgb:"40,190,134",lit:"#84E4BD",deep:"#0B5A3E"},
+ {k:"turquoise",rgb:"38,180,206",lit:"#84DDEC",deep:"#0A5060"},
+ {k:"sapphire",rgb:"72,124,246",lit:"#A3BDFA",deep:"#12307E"},
+ {k:"amethyst",rgb:"162,92,238",lit:"#CEA6F7",deep:"#421274"},
+ {k:"rose",rgb:"238,86,176",lit:"#F9A8D4",deep:"#7C1250"},
+ {k:"pearl",rgb:"198,210,232",lit:"#E6ECF6",deep:"#5A6478"}];
+const KEY="planner:ntu:v1";
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const blank=()=>Object.fromEntries(SEMS.map(s=>[s.id,[]]));
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ALIAS={rose:"ruby",ochre:"amber",moss:"emerald",olive:"emerald",teal:"turquoise",
+lapis:"sapphire",orchid:"rose",plum:"rose",silver:"pearl",graphite:"pearl",mist:"sapphire",
+wisteria:"amethyst",pine:"emerald",clay:"amber",stone:"pearl",sky:"sapphire",butter:"amber",
+matcha:"emerald",taro:"amethyst",sakura:"rose",peach:"ruby",mint:"turquoise"};
+const col=c=>COLORS.find(x=>x.k===c)||COLORS.find(x=>x.k===ALIAS[c])||COLORS[0];
+
+let data=blank(), sem="y3f", sel=new Set(), modal=null, retime=null,
+    early=false, night=false, ready=false, saveT=null, drag=null;
+
+/* ── 存檔 ── */
+async function load(){
+  try{ const r=await window.storage.get(KEY); if(r) data=Object.assign(blank(),JSON.parse(r.value)); }catch(e){}
+  ready=true; setStatus("已儲存"); render();
+}
+function save(){
+  if(!ready) return;
+  setStatus("儲存中"); clearTimeout(saveT);
+  saveT=setTimeout(async()=>{
+    try{ await window.storage.set(KEY,JSON.stringify(data)); setStatus("已儲存"); }
+    catch(e){ setStatus("存檔失敗，請再修改一次"); }
+  },450);
+}
+const setStatus=t=>$("#status").textContent=t;
+function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("show");
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),1700);}
+
+/* ── 工具 ── */
+function summarize(slots){
+  const byDay={};
+  slots.forEach(s=>{const[d,p]=s.split("|");(byDay[d]=byDay[d]||[]).push(p)});
+  return DAYS.map((lab,i)=>{
+    const l=(byDay[i]||[]).sort((a,b)=>PIDX[a]-PIDX[b]); if(!l.length) return null;
+    const runs=[[l[0]]];
+    for(let k=1;k<l.length;k++){const last=runs[runs.length-1];
+      if(PIDX[l[k]]===PIDX[last[last.length-1]]+1) last.push(l[k]); else runs.push([l[k]]);}
+    return lab+" "+runs.map(r=>r.length>1?r[0]+"–"+r[r.length-1]:r[0]).join("、");
+  }).filter(Boolean).join("　");
+}
+const rows=()=>PERIODS.filter(p=>(early||p.id!=="0")&&(night||!["A","B","C","D"].includes(p.id)));
+const list=()=>data[sem]||[];
+const sum=cs=>cs.reduce((n,c)=>n+(parseFloat(c.credits)||0),0);
+
+/* ── 繪製 ── */
+function render(){
+  tabs(); grid(); courseList(); bar(); dialog(); nowLine();
+  $("#credits").textContent=sum(list());
+  $("#allsum").textContent="八學期合計 "+sum(Object.values(data).flat())+" 學分";
+  $("#tEarly").className=early?"on":""; $("#tNight").className=night?"on":"";
+  $("#clearSem").style.visibility=list().length?"visible":"hidden";
+  $("#listTitle").textContent="課程 · "+list().length;
+}
+function tabs(){
+  $("#tabs").innerHTML=SEMS.map(s=>{
+    const n=(data[s.id]||[]).length;
+    return `<button class="sem ${s.id===sem?"on":""}" data-sem="${s.id}">
+      <span class="idx">${s.idx}</span>
+      <span class="lab">${s.label}${n?`<span class="cnt">${n}</span>`:""}</span></button>`;
+  }).join("");
+}
+function grid(){
+  const rs=rows();
+  let h=`<div></div>`+DAYS.map(d=>`<div class="dayhead">週${d}</div>`).join("");
+  rs.forEach((p,i)=>{
+    h+=`<div class="railcell" style="grid-row:${i+2};grid-column:1">
+      <span class="t">${p.s}</span><span class="p">${p.id}</span><span class="t">${p.e}</span></div>`;
+    DAYS.forEach((_,d)=>{
+      const k=d+"|"+p.id;
+      h+=`<button class="cell ${sel.has(k)?"sel":""}" data-k="${k}" style="grid-row:${i+2};grid-column:${d+2}"></button>`;
+    });
+  });
+  list().forEach(c=>{
+    const cc=col(c.color);
+    DAYS.forEach((_,d)=>{
+      const idxs=c.slots.filter(s=>s.startsWith(d+"|"))
+        .map(s=>rs.findIndex(p=>p.id===s.split("|")[1])).filter(i=>i>=0).sort((a,b)=>a-b);
+      if(!idxs.length) return;
+      let run=[idxs[0]];
+      const flush=()=>{
+        h+=`<button class="block ${retime===c.id?"active":""}" data-course="${c.id}"
+          style="grid-row:${run[0]+2}/span ${run.length};grid-column:${d+2};
+          background:linear-gradient(155deg,rgba(${cc.rgb},.26),rgba(${cc.rgb},.10));color:${cc.lit};
+          border-left:2px solid rgb(${cc.rgb});
+          box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 0 22px -12px rgb(${cc.rgb})">
+          <span class="nm">${esc(c.name)}</span>
+          ${c.room||c.teacher?`<span class="mt">${esc([c.room,c.teacher].filter(Boolean).join(" · "))}</span>`:""}
+        </button>`;
+      };
+      for(let i=1;i<idxs.length;i++){
+        if(idxs[i]===run[run.length-1]+1) run.push(idxs[i]); else {flush(); run=[idxs[i]];}
+      }
+      flush();
+    });
+  });
+  const g=$("#grid");
+  g.style.gridTemplateRows=`auto repeat(${rs.length},var(--row))`;
+  g.innerHTML=h;
+}
+function courseList(){
+  const cs=list();
+  $("#list").innerHTML=cs.length? cs.map(c=>{const cc=col(c.color);
+    return `<button class="item" data-course="${c.id}">
+      <span class="swatch" style="background:linear-gradient(180deg,rgb(${cc.rgb}),${cc.deep})"></span>
+      <span><span class="nm">${esc(c.name)}</span>
+      <span class="mt">${esc(summarize(c.slots))}${c.room?"　"+esc(c.room):""}${c.teacher?"　"+esc(c.teacher):""}</span></span>
+      <span class="cr">${c.credits||0}</span></button>`;}).join("")
+   : `<div class="empty">在課表上選好時段，即可新增課程</div>`;
+}
+function bar(){
+  const el=$("#bar"), on=sel.size>0||retime;
+  el.classList.toggle("show",!!on);
+  if(!on) return;
+  if(retime){
+    const c=list().find(x=>x.id===retime)||{};
+    $("#barIn").innerHTML=`<span class="lbl">調整《${esc(c.name)}》的時段 · 已選 ${c.slots?c.slots.length:0} 節</span>
+      <button class="brass" data-act="doneRetime">完成</button>`;
+  }else{
+    $("#barIn").innerHTML=`<span class="lbl">已選 ${sel.size} 節</span>
+      <button class="ghost" data-act="clearSel">取消</button>
+      <button class="brass" data-act="newCourse">新增課程</button>`;
+  }
+}
+function dialog(){
+  const old=$("#veil"); if(old) old.remove();
+  if(!modal) return;
+  const v=document.createElement("div"); v.className="veil"; v.id="veil";
+  v.innerHTML=`<div class="sheet2">
+    <h3>${modal.id?"EDIT":"NEW"}</h3>
+    <div class="f"><label>課程名稱</label><input id="f-name" value="${esc(modal.name)}" placeholder="血液學與實驗"></div>
+    <div class="two">
+      <div class="f"><label>教師</label><input id="f-teacher" value="${esc(modal.teacher)}"></div>
+      <div class="f"><label>教室</label><input id="f-room" value="${esc(modal.room)}"></div>
+    </div>
+    <div class="two">
+      <div class="f"><label>學分</label><input id="f-credits" type="number" step="0.5" value="${esc(modal.credits)}"></div>
+      <div class="f"><label>顏色</label><div class="dots">${COLORS.map(c=>
+        `<button class="dot ${modal.color===c.k?"on":""}" data-color="${c.k}"
+          style="background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.7),rgba(255,255,255,0) 46%),linear-gradient(150deg,rgb(${c.rgb}) 12%,${c.deep} 96%);box-shadow:inset 0 -2px 5px rgba(0,0,0,.35),0 3px 8px -3px rgb(${c.rgb})${modal.color===c.k?`,0 0 0 1px #141317,0 0 0 2px rgb(${c.rgb})`:""}"></button>`).join("")}</div></div>
+    </div>
+    <div class="f"><label>時段</label><div class="slotline">${esc(summarize(modal.slots))||"尚未選擇"}</div></div>
+    <div class="acts">
+      ${modal.id?`<button class="txt" data-act="del">刪除</button><button class="txt" data-act="retime">重選時段</button>`:""}
+      <button class="save" data-act="save">儲存</button>
+    </div></div>`;
+  document.body.appendChild(v);
+  if(!modal.id) setTimeout(()=>$("#f-name")?.focus(),30);
+}
+function nowLine(){
+  const el=$("#nowline"), now=new Date(), d=now.getDay()-1;
+  const mins=now.getHours()*60+now.getMinutes();
+  if(d<0||d>4) return el.style.display="none";
+  const rs=rows();
+  const toM=t=>+t.slice(0,2)*60 + +t.slice(3);
+  const i=rs.findIndex(p=>mins>=toM(p.s)&&mins<=toM(p.e));
+  if(i<0) return el.style.display="none";
+  const cell=document.querySelector(`.cell[data-k="${d}|${rs[i].id}"]`);
+  const plate=el.parentElement;
+  if(!cell) return el.style.display="none";
+  const cr=cell.getBoundingClientRect(), pr=plate.getBoundingClientRect();
+  const frac=(mins-toM(rs[i].s))/Math.max(1,toM(rs[i].e)-toM(rs[i].s));
+  el.style.display="block";
+  el.style.top=(cr.top-pr.top+cr.height*frac)+"px";
+  el.style.left=(cr.left-pr.left-24)+"px";
+  el.style.width=(cr.width+24)+"px";
+}
+setInterval(nowLine,60000);
+window.addEventListener("resize",nowLine);
+
+/* ── 互動 ── */
+function toggleSlot(k){
+  if(retime){
+    const c=list().find(x=>x.id===retime);
+    const taken=list().find(x=>x.id!==retime&&x.slots.includes(k));
+    if(taken) return toast("這格已經有《"+taken.name+"》");
+    c.slots=c.slots.includes(k)?c.slots.filter(s=>s!==k):[...c.slots,k];
+    save(); render(); return;
+  }
+  sel.has(k)?sel.delete(k):sel.add(k);
+  render();
+}
+document.addEventListener("pointerdown",e=>{
+  const cell=e.target.closest(".cell");
+  if(cell){ drag=sel.has(cell.dataset.k)?"off":"on"; toggleSlot(cell.dataset.k); }
+});
+document.addEventListener("pointerover",e=>{
+  if(!drag||retime) return;
+  const cell=e.target.closest(".cell"); if(!cell) return;
+  const k=cell.dataset.k;
+  if(drag==="on"&&!sel.has(k)) toggleSlot(k);
+  if(drag==="off"&&sel.has(k)) toggleSlot(k);
+});
+document.addEventListener("pointerup",()=>drag=null);
+
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const tab=t.closest("[data-sem]");
+  if(tab){ sem=tab.dataset.sem; sel.clear(); retime=null; render(); return; }
+  const blk=t.closest("[data-course]");
+  if(blk){
+    if(retime) return;
+    const c=list().find(x=>x.id===blk.dataset.course);
+    if(c){ modal={...c,slots:[...c.slots]}; render(); }
+    return;
+  }
+  const dot=t.closest("[data-color]");
+  if(dot&&modal){ readForm(); modal.color=dot.dataset.color; render(); return; }
+
+  const act=t.closest("[data-act]")?.dataset.act;
+  if(act==="clearSel"){ sel.clear(); render(); }
+  if(act==="doneRetime"){ retime=null; render(); }
+  if(act==="newCourse"){
+    modal={name:"",teacher:"",room:"",credits:"",
+      color:COLORS[Math.floor(Math.random()*COLORS.length)].k,slots:[...sel]};
+    render();
+  }
+  if(act==="save") saveCourse();
+  if(act==="retime"){ readForm(); commit(); retime=modal.id; modal=null; sel.clear(); render(); }
+  if(act==="del"){
+    if(confirm("刪除《"+modal.name+"》？")){
+      data[sem]=list().filter(c=>c.id!==modal.id); modal=null; retime=null; save(); render();
+    }
+  }
+  if(t.id==="veil"){ modal=null; render(); }
+  if(t.id==="tEarly"){ early=!early; render(); }
+  if(t.id==="tNight"){ night=!night; render(); }
+  if(t.id==="clearSem"){
+    if(confirm("清空「"+SEMS.find(s=>s.id===sem).label+"」的所有課程？")){ data[sem]=[]; save(); render(); }
+  }
+  if(t.id==="exp"){
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+    a.download="課程規劃備份.json"; a.click();
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&modal){ modal=null; render(); }
+  if(e.key==="Enter"&&modal){ saveCourse(); }
+});
+$("#imp").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ data=Object.assign(blank(),JSON.parse(r.result)); save(); render(); toast("已匯入"); }
+    catch(err){ toast("讀不到內容，請確認是匯出的 json"); } };
+  r.readAsText(f); e.target.value="";
+});
+
+function readForm(){
+  if(!modal||!$("#f-name")) return;
+  modal.name=$("#f-name").value; modal.teacher=$("#f-teacher").value;
+  modal.room=$("#f-room").value; modal.credits=$("#f-credits").value;
+}
+function commit(){
+  const cs=list();
+  if(modal.id) data[sem]=cs.map(c=>c.id===modal.id?{...modal}:c);
+  else { modal.id=uid(); data[sem]=[...cs,{...modal}]; }
+  save();
+}
+function saveCourse(){
+  readForm();
+  if(!modal.name.trim()) return toast("請先填課程名稱");
+  if(!modal.slots.length) return toast("請至少選一個時段");
+  modal.name=modal.name.trim(); commit(); modal=null; sel.clear(); render();
+}
+load();
+</script>
+</body>
+</html>
